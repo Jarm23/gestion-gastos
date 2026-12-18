@@ -4,6 +4,7 @@ import { crearGasto, eliminarGasto, listarGastos } from '../services/gastoServic
 import { formatoEuros, formatoFecha, hoyISO } from '../utils/formato'
 import { useIdioma } from '../i18n/IdiomaContext'
 import EtiquetaModulo from './EtiquetaModulo'
+import BotonEliminar from './BotonEliminar'
 
 export default function RegistroGastos({ empresa, onIrAAjustes }) {
   const { t } = useIdioma()
@@ -172,9 +173,7 @@ export default function RegistroGastos({ empresa, onIrAAjustes }) {
                   <small>{formatoFecha(gasto.fecha)} · {gasto.categoria}</small>
                 </div>
                 <span className="lista-importe">{formatoEuros(gasto.monto)}</span>
-                <button type="button" className="link peligro" onClick={() => handleEliminar(gasto)}>
-                  {t('eliminar')}
-                </button>
+                <BotonEliminar descripcion={gasto.descripcion} onClick={() => handleEliminar(gasto)} />
               </li>
             ))}
           </ul>

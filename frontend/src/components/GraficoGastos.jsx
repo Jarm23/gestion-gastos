@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import GraficoCircular from './GraficoCircular'
 import EtiquetaModulo from './EtiquetaModulo'
+import BotonEliminar from './BotonEliminar'
 import { useIdioma } from '../i18n/IdiomaContext'
 import { listarCategorias } from '../services/categoriaService'
 import { eliminarGasto, listarGastos } from '../services/gastoService'
@@ -264,9 +265,7 @@ export default function GraficoGastos({ empresa, onIrARegistro }) {
                       <small>{gasto.categoria}</small>
                     </span>
                     <span className="lista-importe">{formatoEuros(gasto.monto)}</span>
-                    <button type="button" className="link peligro" onClick={() => handleEliminar(gasto)}>
-                      {t('eliminar')}
-                    </button>
+                    <BotonEliminar descripcion={gasto.descripcion} onClick={() => handleEliminar(gasto)} />
                   </li>
                 ))}
               </ul>
