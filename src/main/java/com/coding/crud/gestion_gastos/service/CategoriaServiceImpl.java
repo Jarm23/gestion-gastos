@@ -61,7 +61,7 @@ public class CategoriaServiceImpl implements CategoriaService {
     public CategoriaDTO crear(Long usuarioId, CategoriaRequestDTO request) {
         String nombre = request.getNombre().trim();
         if (categoriaRepository.existsByUsuarioIdAndNombreIgnoreCase(usuarioId, nombre)) {
-            throw new ApiException(HttpStatus.CONFLICT, "Ya tienes una categoría con ese nombre");
+            throw new ApiException(HttpStatus.CONFLICT, "error.categoria.repetida");
         }
         Categoria categoria = new Categoria();
         categoria.setUsuario(usuarioRepository.getReferenceById(usuarioId));
@@ -77,7 +77,7 @@ public class CategoriaServiceImpl implements CategoriaService {
         Categoria categoria = buscar(usuarioId, id);
         String nombre = request.getNombre().trim();
         if (categoriaRepository.existsByUsuarioIdAndNombreIgnoreCaseAndIdNot(usuarioId, nombre, id)) {
-            throw new ApiException(HttpStatus.CONFLICT, "Ya tienes una categoría con ese nombre");
+            throw new ApiException(HttpStatus.CONFLICT, "error.categoria.repetida");
         }
         aplicar(categoria, nombre, request.getColor());
         categoria.setGrupo(grupoDelUsuario(usuarioId, request.getGrupoId()));
@@ -90,12 +90,12 @@ public class CategoriaServiceImpl implements CategoriaService {
     public void eliminar(Long usuarioId, Long id) {
         Categoria categoria = buscar(usuarioId, id);
         if (gastoRepository.existsByCategoriaId(id)) {
-            throw new ApiException(HttpStatus.CONFLICT, "No puedes eliminar una categoría que tiene gastos");
+            throw new ApiException(HttpStatus.CONFLICT, "error.categoria.conGastos");
         }
         List<Categoria> resto = new ArrayList<>(categoriaRepository.findByUsuarioIdOrderByPrioridadAsc(usuarioId));
         resto.removeIf(c -> Objects.equals(c.getId(), id));
         if (resto.isEmpty()) {
-            throw new ApiException(HttpStatus.CONFLICT, "Debes conservar al menos una categoría");
+            throw new ApiException(HttpStatus.CONFLICT, "error.categoria.ultima");
         }
         categoriaRepository.delete(categoria);
         renumerar(resto);
@@ -110,7 +110,7 @@ public class CategoriaServiceImpl implements CategoriaService {
         // Solo categorías del usuario de la sesión: si alguna no es suya, no se cambia ninguna
         long encontradas = categorias.stream().filter(c -> pedidas.contains(c.getId())).count();
         if (encontradas != pedidas.size()) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "Categoría no encontrada");
+            throw new ApiException(HttpStatus.NOT_FOUND, "error.categoria.noEncontrada");
         }
         categorias.stream().filter(c -> pedidas.contains(c.getId())).forEach(c -> c.setGrupo(grupo));
         return categorias.stream().map(this::toDTO).toList();
@@ -134,7 +134,7 @@ public class CategoriaServiceImpl implements CategoriaService {
 
     private Categoria buscar(Long usuarioId, Long id) {
         return categoriaRepository.findByIdAndUsuarioId(id, usuarioId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Categoría no encontrada"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "error.categoria.noEncontrada"));
     }
 
     // El grupo tiene que ser del mismo usuario; nunca se confía en el id que manda el navegador
@@ -143,7 +143,7 @@ public class CategoriaServiceImpl implements CategoriaService {
             return null;
         }
         return grupoRepository.findByIdAndUsuarioId(grupoId, usuarioId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Grupo no encontrado"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "error.grupo.noEncontrado"));
     }
 
     private void aplicar(Categoria categoria, String nombre, String color) {

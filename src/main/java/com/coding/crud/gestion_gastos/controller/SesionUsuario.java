@@ -15,7 +15,7 @@ final class SesionUsuario {
     static Long requerirId(HttpSession session) {
         Long usuarioId = (Long) session.getAttribute(ATRIBUTO);
         if (usuarioId == null) {
-            throw new AuthException(HttpStatus.UNAUTHORIZED, "Debes iniciar sesión");
+            throw new AuthException(HttpStatus.UNAUTHORIZED, "error.sesion.requerida");
         }
         return usuarioId;
     }

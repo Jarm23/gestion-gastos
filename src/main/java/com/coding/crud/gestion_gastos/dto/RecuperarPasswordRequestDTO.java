@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class RecuperarPasswordRequestDTO {
 
-    @NotBlank(message = "El email es obligatorio")
-    @Email(message = "El email no es válido")
+    @NotBlank(message = "error.email.obligatorio")
+    @Email(message = "error.email.noValido")
     private String email;
 }

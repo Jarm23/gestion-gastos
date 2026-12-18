@@ -16,7 +16,7 @@ import java.util.List;
 @Service
 public class GrupoServiceImpl implements GrupoService {
 
-    private static final String NOMBRE_REPETIDO = "Ya tienes un grupo con ese nombre";
+    private static final String NOMBRE_REPETIDO = "error.grupo.repetido";
 
     private final GrupoRepository grupoRepository;
     private final CategoriaRepository categoriaRepository;
@@ -72,7 +72,7 @@ public class GrupoServiceImpl implements GrupoService {
 
     private Grupo buscar(Long usuarioId, Long id) {
         return grupoRepository.findByIdAndUsuarioId(id, usuarioId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Grupo no encontrado"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "error.grupo.noEncontrado"));
     }
 
     private void aplicar(Grupo grupo, String nombre, String color) {

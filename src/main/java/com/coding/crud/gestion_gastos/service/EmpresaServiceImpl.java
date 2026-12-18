@@ -17,7 +17,7 @@ import java.util.List;
 @Service
 public class EmpresaServiceImpl implements EmpresaService {
 
-    private static final String NOMBRE_REPETIDO = "Ya tienes una empresa con ese nombre";
+    private static final String NOMBRE_REPETIDO = "error.empresa.repetida";
 
     private final EmpresaRepository empresaRepository;
     private final GastoRepository gastoRepository;
@@ -70,19 +70,19 @@ public class EmpresaServiceImpl implements EmpresaService {
         Empresa empresa = buscar(usuarioId, id);
         if (gastoRepository.existsByEmpresaId(id)) {
             throw new ApiException(HttpStatus.CONFLICT,
-                    "No puedes eliminar una empresa que tiene gastos. Ponle fecha de fin para ocultarla");
+                    "error.empresa.conGastos");
         }
         empresaRepository.delete(empresa);
     }
 
     private Empresa buscar(Long usuarioId, Long id) {
         return empresaRepository.findByIdAndUsuarioId(id, usuarioId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Empresa no encontrada"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "error.empresa.noEncontrada"));
     }
 
     private void aplicar(Empresa empresa, String nombre, EmpresaRequestDTO request) {
         if (request.getFechaFin() != null && request.getFechaFin().isBefore(empresa.getFechaAlta())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "La fecha de fin no puede ser anterior a la fecha de alta");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "error.empresa.fechaFinAnterior");
         }
         empresa.setNombre(nombre);
         empresa.setCategoria(textoOpcional(request.getCategoria()));

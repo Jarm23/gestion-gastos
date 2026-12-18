@@ -56,7 +56,7 @@ public class GastoServiceImpl implements GastoService {
     @Transactional
     public GastoDTO crear(Long usuarioId, GastoRequestDTO request) {
         Categoria categoria = categoriaRepository.findByIdAndUsuarioId(request.getCategoriaId(), usuarioId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Categoría no encontrada"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "error.categoria.noEncontrada"));
         Empresa empresa = request.getEmpresaId() == null ? null : empresaDelUsuario(usuarioId, request.getEmpresaId());
         return toDTO(gastoRepository.save(nuevoGasto(request, categoria, empresa)));
     }
@@ -74,7 +74,7 @@ public class GastoServiceImpl implements GastoService {
             // Solo valen categorías y empresas del usuario de la sesión, nunca el id tal cual llega del navegador
             Categoria categoria = categorias.get(request.getCategoriaId());
             if (categoria == null) {
-                throw new ApiException(HttpStatus.NOT_FOUND, "Categoría no encontrada");
+                throw new ApiException(HttpStatus.NOT_FOUND, "error.categoria.noEncontrada");
             }
             Empresa empresa = request.getEmpresaId() == null ? null
                     : empresas.computeIfAbsent(request.getEmpresaId(), id -> empresaDelUsuario(usuarioId, id));
@@ -87,13 +87,13 @@ public class GastoServiceImpl implements GastoService {
     @Transactional
     public void eliminar(Long usuarioId, Long id) {
         Gasto gasto = gastoRepository.findByIdAndUsuarioId(id, usuarioId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Gasto no encontrado"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "error.gasto.noEncontrado"));
         gastoRepository.delete(gasto);
     }
 
     private Empresa empresaDelUsuario(Long usuarioId, Long empresaId) {
         return empresaRepository.findByIdAndUsuarioId(empresaId, usuarioId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Empresa no encontrada"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "error.empresa.noEncontrada"));
     }
 
     private Gasto nuevoGasto(GastoRequestDTO request, Categoria categoria, Empresa empresa) {

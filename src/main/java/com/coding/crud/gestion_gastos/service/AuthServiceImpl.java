@@ -26,7 +26,7 @@ public class AuthServiceImpl implements AuthService {
     public UsuarioDTO registrar(RegistroRequestDTO request) {
         String email = request.getEmail().trim().toLowerCase();
         if (usuarioRepository.existsByEmailIgnoreCase(email)) {
-            throw new AuthException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email");
+            throw new AuthException(HttpStatus.CONFLICT, "error.cuenta.emailRepetido");
         }
         Usuario usuario = new Usuario();
         usuario.setNombre(request.getNombre().trim());
@@ -40,7 +40,7 @@ public class AuthServiceImpl implements AuthService {
         // Mismo mensaje si el email no existe o la contraseña falla, para no revelar qué cuentas existen
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(request.getEmail().trim())
                 .filter(u -> passwordEncoder.matches(request.getPassword(), u.getPassword()))
-                .orElseThrow(() -> new AuthException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos"));
+                .orElseThrow(() -> new AuthException(HttpStatus.UNAUTHORIZED, "error.login.incorrecto"));
         // Aquí y no al registrarse, para cubrir también las cuentas que ya existían
         categoriaService.crearPredeterminadasSiFaltan(usuario.getId());
         return toDTO(usuario);

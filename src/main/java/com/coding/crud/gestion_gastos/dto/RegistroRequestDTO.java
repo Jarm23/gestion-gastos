@@ -8,15 +8,15 @@ import lombok.Data;
 @Data
 public class RegistroRequestDTO {
 
-    @NotBlank(message = "El nombre es obligatorio")
-    @Size(max = 100, message = "El nombre no puede exceder 100 caracteres")
+    @NotBlank(message = "error.nombre.obligatorio")
+    @Size(max = 100, message = "error.nombre.max100")
     private String nombre;
 
-    @NotBlank(message = "El email es obligatorio")
-    @Email(message = "El email no es válido")
+    @NotBlank(message = "error.email.obligatorio")
+    @Email(message = "error.email.noValido")
     private String email;
 
-    @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
+    @NotBlank(message = "error.password.obligatoria")
+    @Size(min = 6, max = 72, message = "error.password.longitud")
     private String password;
 }

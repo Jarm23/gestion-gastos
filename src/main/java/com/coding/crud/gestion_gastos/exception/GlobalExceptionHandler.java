@@ -1,5 +1,6 @@
 package com.coding.crud.gestion_gastos.exception;
 
+import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -9,10 +10,19 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Los errores llevan una clave (p. ej. "error.empresa.noEncontrada") y aquí se convierte en el texto
+ * de i18n/messages_es.properties o i18n/messages_en.properties, según la cabecera Accept-Language.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Locale sale de la cabecera Accept-Language que envía el frontend según el idioma elegido
+    private final MessageSource mensajes;
+
+    public GlobalExceptionHandler(MessageSource mensajes) {
+        this.mensajes = mensajes;
+    }
+
     @ExceptionHandler(AuthException.class)
     public ResponseEntity<Map<String, String>> handleAuth(AuthException ex, Locale locale) {
         return respuesta(ex.getStatus(), ex.getMessage(), locale);
@@ -25,14 +35,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex, Locale locale) {
-        String mensaje = ex.getBindingResult().getFieldErrors().stream()
+        String clave = ex.getBindingResult().getFieldErrors().stream()
                 .map(e -> e.getDefaultMessage())
                 .findFirst()
-                .orElse("Datos no válidos");
-        return respuesta(HttpStatus.BAD_REQUEST, mensaje, locale);
+                .orElse("error.datos.noValidos");
+        return respuesta(HttpStatus.BAD_REQUEST, clave, locale);
     }
 
-    private ResponseEntity<Map<String, String>> respuesta(HttpStatus status, String mensaje, Locale locale) {
-        return ResponseEntity.status(status).body(Map.of("mensaje", Traducciones.traducir(mensaje, locale)));
+    // Si una clave no está en el archivo, se devuelve tal cual en vez de fallar
+    private ResponseEntity<Map<String, String>> respuesta(HttpStatus status, String clave, Locale locale) {
+        String texto = mensajes.getMessage(clave, null, clave, locale);
+        return ResponseEntity.status(status).body(Map.of("mensaje", texto));
     }
 }

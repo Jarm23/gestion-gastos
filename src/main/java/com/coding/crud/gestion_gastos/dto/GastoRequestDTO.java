@@ -11,20 +11,20 @@ public class GastoRequestDTO {
 
     //Lo obtiene desde la clase de Gasto
 
-    @NotBlank(message = "La descripcion no puede estar vacia")
-    @Size(max = 255, message = "La descripción no puede exceder 255 caracteres")
+    @NotBlank(message = "error.descripcion.obligatoria")
+    @Size(max = 255, message = "error.descripcion.max255")
     private String descripcion;
 
-    @NotNull(message = "El monto es obligatorio")
-    @Positive(message = "El monto debe ser un valor positivo")
-    @Digits(integer = 10, fraction = 2, message = "El monto admite como máximo 2 decimales")
+    @NotNull(message = "error.monto.obligatorio")
+    @Positive(message = "error.monto.positivo")
+    @Digits(integer = 10, fraction = 2, message = "error.monto.decimales")
     private BigDecimal monto;
 
-    @NotNull(message = "La categoria es obligatoria")
+    @NotNull(message = "error.categoria.obligatoria")
     private Long categoriaId;
 
-    @NotNull(message = "La fecha es obligatoria")
-    @PastOrPresent(message = "La fecha no puede ser futura")
+    @NotNull(message = "error.fecha.obligatoria")
+    @PastOrPresent(message = "error.fecha.futura")
     private LocalDate fecha;
 
     // Opcional: sin valor el gasto es personal; con valor, de esa empresa del usuario

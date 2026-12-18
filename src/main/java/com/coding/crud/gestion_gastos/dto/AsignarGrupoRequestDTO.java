@@ -8,7 +8,7 @@ import java.util.List;
 @Data
 public class AsignarGrupoRequestDTO {
 
-    @NotEmpty(message = "Selecciona al menos una categoría")
+    @NotEmpty(message = "error.grupo.seleccionVacia")
     private List<Long> categoriaIds;
 
     // null = sacar las categorías de cualquier grupo

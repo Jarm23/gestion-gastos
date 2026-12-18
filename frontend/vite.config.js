@@ -13,6 +13,10 @@ export default defineConfig({
       key: readFileSync(new URL('localhost-key.pem', certDir)),
       cert: readFileSync(new URL('localhost.pem', certDir)),
     },
+    // Los textos de los dos idiomas viven en el backend (src/main/resources/i18n): se permite leerlos
+    fs: {
+      allow: ['.', '../src/main/resources/i18n'],
+    },
     // Redirige /api al backend de Spring Boot durante el desarrollo
     proxy: {
       '/api': {
