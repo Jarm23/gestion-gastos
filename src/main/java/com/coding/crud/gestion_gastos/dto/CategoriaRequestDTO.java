@@ -6,16 +6,16 @@ import lombok.Data;
 @Data
 public class CategoriaRequestDTO {
 
-    @NotBlank(message = "El nombre es obligatorio")
-    @Size(max = 50, message = "El nombre no puede exceder 50 caracteres")
+    @NotBlank(message = "error.nombre.obligatorio")
+    @Size(max = 50, message = "error.nombre.max50")
     private String nombre;
 
-    @NotNull(message = "La prioridad es obligatoria")
-    @Min(value = 1, message = "La prioridad debe ser 1 o mayor")
+    @NotNull(message = "error.prioridad.obligatoria")
+    @Min(value = 1, message = "error.prioridad.minimo")
     private Integer prioridad;
 
-    @NotNull(message = "El color es obligatorio")
-    @Pattern(regexp = "^#[0-9a-fA-F]{6}$", message = "El color no es válido")
+    @NotNull(message = "error.color.obligatorio")
+    @Pattern(regexp = "^#[0-9a-fA-F]{6}$", message = "error.color.noValido")
     private String color;
 
     // Opcional: sin valor, la categoría queda fuera de cualquier grupo

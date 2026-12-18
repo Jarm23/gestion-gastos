@@ -9,7 +9,7 @@ import java.util.List;
 
 @Data
 public class ImportarGastosRequestDTO {
-    @NotEmpty(message = "El archivo esta vacio")
-    @Size(max = 1000, message = "Como máximo 1000 gastos por importación")
+    @NotEmpty(message = "error.importar.vacio")
+    @Size(max = 1000, message = "error.importar.maximo")
     private List<@Valid GastoRequestDTO> gastos;
 }

@@ -7,11 +7,11 @@ import lombok.Data;
 @Data
 public class RestablecerPasswordRequestDTO {
 
-    @NotBlank(message = "El enlace no es válido o ha caducado")
+    @NotBlank(message = "error.enlace.noValido")
     private String token;
 
     // Mismas reglas que en el registro
-    @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
+    @NotBlank(message = "error.password.obligatoria")
+    @Size(min = 6, max = 72, message = "error.password.longitud")
     private String password;
 }

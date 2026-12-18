@@ -26,7 +26,7 @@ import java.util.HexFormat;
 public class RecuperacionPasswordServiceImpl implements RecuperacionPasswordService {
 
     private static final Duration VALIDEZ = Duration.ofMinutes(30);
-    private static final String ENLACE_INVALIDO = "El enlace no es válido o ha caducado";
+    private static final String ENLACE_INVALIDO = "error.enlace.noValido";
 
     private final UsuarioRepository usuarioRepository;
     private final TokenRecuperacionRepository tokenRepository;

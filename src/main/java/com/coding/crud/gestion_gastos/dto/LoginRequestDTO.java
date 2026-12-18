@@ -7,10 +7,10 @@ import lombok.Data;
 @Data
 public class LoginRequestDTO {
 
-    @NotBlank(message = "El email es obligatorio")
-    @Email(message = "El email no es válido")
+    @NotBlank(message = "error.email.obligatorio")
+    @Email(message = "error.email.noValido")
     private String email;
 
-    @NotBlank(message = "La contraseña es obligatoria")
+    @NotBlank(message = "error.password.obligatoria")
     private String password;
 }

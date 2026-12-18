@@ -89,6 +89,12 @@ class EmpresasTests {
                 .andExpect(jsonPath("$.mensaje").value("Company not found"));
         mvc.perform(delete("/api/v1/empresas/999999").session(sesion))
                 .andExpect(jsonPath("$.mensaje").value("Empresa no encontrada"));
+
+        // Los errores de validación también salen del archivo del idioma pedido
+        mvc.perform(post("/api/v1/empresas").session(sesion).header("Accept-Language", "en")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"nombre\":\"\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("Company name is required"));
     }
 
     private ResultActions crearEmpresa(MockHttpSession sesion, String nombre) throws Exception {

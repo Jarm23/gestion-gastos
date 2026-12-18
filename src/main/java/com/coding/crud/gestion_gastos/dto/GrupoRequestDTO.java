@@ -9,11 +9,11 @@ import lombok.Data;
 @Data
 public class GrupoRequestDTO {
 
-    @NotBlank(message = "El nombre es obligatorio")
-    @Size(max = 50, message = "El nombre no puede exceder 50 caracteres")
+    @NotBlank(message = "error.nombre.obligatorio")
+    @Size(max = 50, message = "error.nombre.max50")
     private String nombre;
 
-    @NotNull(message = "El color es obligatorio")
-    @Pattern(regexp = "^#[0-9a-fA-F]{6}$", message = "El color no es válido")
+    @NotNull(message = "error.color.obligatorio")
+    @Pattern(regexp = "^#[0-9a-fA-F]{6}$", message = "error.color.noValido")
     private String color;
 }
