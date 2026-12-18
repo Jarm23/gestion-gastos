@@ -16,4 +16,6 @@ public class GastoDTO {
     private Long categoriaId;
     private String categoria;
     private LocalDate fecha;
+    // null en los gastos personales
+    private Long empresaId;
 }

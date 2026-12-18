@@ -1,5 +1,6 @@
 package com.coding.crud.gestion_gastos.controller;
 
+import com.coding.crud.gestion_gastos.dto.AsignarGrupoRequestDTO;
 import com.coding.crud.gestion_gastos.dto.CategoriaDTO;
 import com.coding.crud.gestion_gastos.dto.CategoriaRequestDTO;
 import com.coding.crud.gestion_gastos.service.CategoriaService;
@@ -30,6 +31,14 @@ public class CategoriaController {
     @PostMapping
     public ResponseEntity<CategoriaDTO> crear(@Valid @RequestBody CategoriaRequestDTO request, HttpSession session) {
         return new ResponseEntity<>(categoriaService.crear(SesionUsuario.requerirId(session), request), HttpStatus.CREATED);
+    }
+
+    // Mete varias categorías en un grupo (o las saca de su grupo) de una vez
+    @PutMapping("/grupo")
+    public ResponseEntity<List<CategoriaDTO>> asignarGrupo(@Valid @RequestBody AsignarGrupoRequestDTO request,
+                                                           HttpSession session) {
+        return ResponseEntity.ok(categoriaService.asignarGrupo(
+                SesionUsuario.requerirId(session), request.getCategoriaIds(), request.getGrupoId()));
     }
 
     @PutMapping("/{id}")

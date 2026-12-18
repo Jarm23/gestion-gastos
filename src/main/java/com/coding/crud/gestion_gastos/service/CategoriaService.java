@@ -10,5 +10,6 @@ public interface CategoriaService {
     CategoriaDTO crear(Long usuarioId, CategoriaRequestDTO request);
     CategoriaDTO actualizar(Long usuarioId, Long id, CategoriaRequestDTO request);
     void eliminar(Long usuarioId, Long id);
+    List<CategoriaDTO> asignarGrupo(Long usuarioId, List<Long> categoriaIds, Long grupoId);
     void crearPredeterminadasSiFaltan(Long usuarioId);
 }

@@ -4,6 +4,8 @@ import Registro from './components/Registro'
 import RecuperarPassword from './components/RecuperarPassword'
 import RestablecerPassword from './components/RestablecerPassword'
 import Inicio from './components/Inicio'
+import SelectorIdioma from './components/SelectorIdioma'
+import { useIdioma } from './i18n/IdiomaContext'
 import { getUsuarioActual, logout } from './services/authService'
 import { onSesionExpirada } from './services/api'
 import './App.css'
@@ -18,7 +20,20 @@ function leerTokenDeLaUrl() {
   return token
 }
 
+// Las pantallas sin sesión llevan arriba a la derecha el selector de idioma
+function PaginaAuth({ children }) {
+  return (
+    <div className="auth-page">
+      <div className="auth-idioma">
+        <SelectorIdioma />
+      </div>
+      {children}
+    </div>
+  )
+}
+
 function App() {
+  const { t } = useIdioma()
   const [usuario, setUsuario] = useState(getUsuarioActual)
   const [tokenRecuperacion] = useState(leerTokenDeLaUrl)
   const [vista, setVista] = useState(() => (tokenRecuperacion ? 'restablecer' : 'login'))
@@ -38,7 +53,7 @@ function App() {
   useEffect(() => {
     onSesionExpirada(() => {
       cerrarSesion()
-      setMensaje('Tu sesión ha caducado. Vuelve a iniciar sesión.')
+      setMensaje('mensajeSesionCaducada')
     })
   }, [])
 
@@ -48,49 +63,49 @@ function App() {
 
   if (vista === 'registro') {
     return (
-      <div className="auth-page">
+      <PaginaAuth>
         <Registro
           onRegistrado={() => {
-            setMensaje('Cuenta creada. Ya puedes iniciar sesión.')
+            setMensaje('mensajeCuentaCreada')
             setVista('login')
           }}
           onIrALogin={irALogin}
         />
-      </div>
+      </PaginaAuth>
     )
   }
 
   if (vista === 'recuperar') {
     return (
-      <div className="auth-page">
+      <PaginaAuth>
         <RecuperarPassword onIrALogin={irALogin} />
-      </div>
+      </PaginaAuth>
     )
   }
 
   if (vista === 'restablecer') {
     return (
-      <div className="auth-page">
+      <PaginaAuth>
         <RestablecerPassword
           token={tokenRecuperacion}
           onRestablecida={() => {
             // Con la contraseña cambiada, se cierra cualquier sesión abierta en este navegador
             logout()
             setUsuario(null)
-            setMensaje('Contraseña cambiada. Ya puedes iniciar sesión.')
+            setMensaje('mensajeContrasenaCambiada')
             setVista('login')
           }}
           onIrALogin={irALogin}
         />
-      </div>
+      </PaginaAuth>
     )
   }
 
   return (
-    <div className="auth-page">
+    <PaginaAuth>
       <Login
         key={mensaje}
-        mensajeInicial={mensaje}
+        mensajeInicial={mensaje && t(mensaje)}
         onLogin={(u) => {
           setMensaje('')
           setUsuario(u)
@@ -104,7 +119,7 @@ function App() {
           setVista('recuperar')
         }}
       />
-    </div>
+    </PaginaAuth>
   )
 }
 

@@ -1,7 +1,8 @@
 import { request } from './api'
 
-export function listarGastos(anio) {
-  return request(`/gastos?anio=${anio}`)
+// empresaId null o undefined = gastos personales
+export function listarGastos(anio, empresaId) {
+  return request(`/gastos?anio=${anio}${empresaId ? `&empresaId=${empresaId}` : ''}`)
 }
 
 export function crearGasto(gasto) {

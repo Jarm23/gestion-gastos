@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react'
 import { listarCategorias } from '../services/categoriaService'
 import { crearGasto, eliminarGasto, listarGastos } from '../services/gastoService'
 import { formatoEuros, formatoFecha, hoyISO } from '../utils/formato'
+import { useIdioma } from '../i18n/IdiomaContext'
+import EtiquetaModulo from './EtiquetaModulo'
 
-export default function RegistroGastos({ onIrAAjustes }) {
+export default function RegistroGastos({ empresa, onIrAAjustes }) {
+  const { t } = useIdioma()
+  const empresaId = empresa?.id ?? null
   const [categorias, setCategorias] = useState([])
   const [descripcion, setDescripcion] = useState('')
   const [monto, setMonto] = useState('')
@@ -28,13 +32,13 @@ export default function RegistroGastos({ onIrAAjustes }) {
 
   useEffect(() => {
     let vigente = true
-    listarGastos(anio)
+    listarGastos(anio, empresaId)
       .then((lista) => vigente && setGastos(lista))
       .catch((err) => vigente && setError(err.message))
     return () => {
       vigente = false
     }
-  }, [anio])
+  }, [anio, empresaId])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -42,14 +46,14 @@ export default function RegistroGastos({ onIrAAjustes }) {
     setExito('')
     setCargando(true)
     try {
-      await crearGasto({ descripcion, monto, categoriaId, fecha })
+      await crearGasto({ descripcion, monto, categoriaId, fecha, empresaId })
       setDescripcion('')
       setMonto('')
-      setExito('Gasto registrado')
+      setExito(t('gastoRegistrado'))
       // Muestra en la lista el mes del gasto recién creado
       setMes(fecha.slice(0, 7))
       if (fecha.slice(0, 4) === anio) {
-        setGastos(await listarGastos(anio))
+        setGastos(await listarGastos(anio, empresaId))
       }
     } catch (err) {
       setError(err.message)
@@ -59,7 +63,7 @@ export default function RegistroGastos({ onIrAAjustes }) {
   }
 
   async function handleEliminar(gasto) {
-    if (!window.confirm(`¿Eliminar "${gasto.descripcion}"?`)) return
+    if (!window.confirm(t('confirmarEliminarGasto', { descripcion: gasto.descripcion }))) return
     setError('')
     setExito('')
     try {
@@ -75,14 +79,17 @@ export default function RegistroGastos({ onIrAAjustes }) {
   return (
     <>
       <section className="tarjeta">
-        <h1>Registro de gastos</h1>
-        <p className="subtitle">Las categorías aparecen ordenadas por prioridad.</p>
+        <div className="titulo-grafico">
+          <h1>{t('registroTitulo')}</h1>
+          <EtiquetaModulo empresa={empresa} />
+        </div>
+        <p className="subtitle">{t('registroSubtitulo')}</p>
 
         {exito && <div className="alert success">{exito}</div>}
         {error && <div className="alert error" role="alert">{error}</div>}
 
         <form onSubmit={handleSubmit}>
-          <label htmlFor="descripcion">Descripción</label>
+          <label htmlFor="descripcion">{t('descripcion')}</label>
           <input
             id="descripcion"
             maxLength={255}
@@ -93,7 +100,7 @@ export default function RegistroGastos({ onIrAAjustes }) {
 
           <div className="campos-fila">
             <div>
-              <label htmlFor="monto">Importe (€)</label>
+              <label htmlFor="monto">{t('importeEuros')}</label>
               <input
                 id="monto"
                 type="number"
@@ -106,7 +113,7 @@ export default function RegistroGastos({ onIrAAjustes }) {
               />
             </div>
             <div>
-              <label htmlFor="fecha">Fecha</label>
+              <label htmlFor="fecha">{t('fecha')}</label>
               <input
                 id="fecha"
                 type="date"
@@ -118,7 +125,7 @@ export default function RegistroGastos({ onIrAAjustes }) {
             </div>
           </div>
 
-          <label htmlFor="categoria">Categoría</label>
+          <label htmlFor="categoria">{t('categoria')}</label>
           <select
             id="categoria"
             value={categoriaId}
@@ -130,24 +137,24 @@ export default function RegistroGastos({ onIrAAjustes }) {
             ))}
           </select>
           <p className="ayuda">
-            ¿Necesitas otra?{' '}
+            {t('necesitasOtra')}{' '}
             <button type="button" className="link" onClick={onIrAAjustes}>
-              Crea tu categoría en Ajustes
+              {t('creaCategoriaEnAjustes')}
             </button>
           </p>
 
           <button type="submit" className="primary" disabled={cargando}>
-            {cargando ? 'Guardando…' : 'Registrar gasto'}
+            {cargando ? t('guardando') : t('registrarGasto')}
           </button>
         </form>
       </section>
 
       <section className="tarjeta">
         <div className="cabecera-lista">
-          <h2>Gastos del mes</h2>
+          <h2>{t('gastosDelMes')}</h2>
           <input
             type="month"
-            aria-label="Mes"
+            aria-label={t('mes')}
             max={hoyISO().slice(0, 7)}
             value={mes}
             onChange={(e) => e.target.value && setMes(e.target.value)}
@@ -155,7 +162,7 @@ export default function RegistroGastos({ onIrAAjustes }) {
         </div>
 
         {gastosDelMes.length === 0 ? (
-          <p className="subtitle">No hay gastos en este mes.</p>
+          <p className="subtitle">{t('sinGastosMes')}</p>
         ) : (
           <ul className="lista">
             {gastosDelMes.map((gasto) => (
@@ -166,7 +173,7 @@ export default function RegistroGastos({ onIrAAjustes }) {
                 </div>
                 <span className="lista-importe">{formatoEuros(gasto.monto)}</span>
                 <button type="button" className="link peligro" onClick={() => handleEliminar(gasto)}>
-                  Eliminar
+                  {t('eliminar')}
                 </button>
               </li>
             ))}

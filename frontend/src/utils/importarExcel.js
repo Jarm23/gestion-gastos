@@ -1,6 +1,21 @@
-// Mismo formato que genera "Exportar a Excel": hoja "Gastos" con estas columnas
-export const COLUMNAS = { fecha: 'Fecha', descripcion: 'Descripción', categoria: 'Categoría', importe: 'Importe' }
+import { t } from '../i18n/idioma'
+
+// Mismo formato que genera "Exportar a Excel": hoja "Gastos" con estas columnas.
+// Se aceptan los títulos en español o en inglés, exporte en el idioma que exporte.
+const TITULOS = {
+  fecha: ['Fecha', 'Date'],
+  descripcion: ['Descripción', 'Description'],
+  categoria: ['Categoría', 'Category'],
+  importe: ['Importe', 'Amount'],
+}
+const CLAVES_TEXTO = { fecha: 'excelFecha', descripcion: 'excelDescripcion', categoria: 'excelCategoria', importe: 'excelImporte' }
+const HOJAS = ['gastos', 'expenses']
 export const MAXIMO_GASTOS = 1000
+
+// Títulos de las columnas en el idioma actual, para mostrarlos en pantalla
+export function nombresColumnas() {
+  return Object.values(CLAVES_TEXTO).map((clave) => t(clave))
+}
 
 // Sin mayúsculas, tildes ni espacios de más: "  Alimentacion " encuentra "Alimentación"
 export function normalizar(texto) {
@@ -64,18 +79,23 @@ const claveGasto = ({ fecha, descripcion, monto, categoriaId }) =>
  * (ya existe un gasto idéntico, o se repite dentro del propio archivo).
  */
 export function validarFilas(filas, { categorias, gastosExistentes = [], hoy }) {
-  if (!filas.length) throw new Error('El archivo está vacío')
+  if (!filas.length) throw new Error(t('importarArchivoVacio'))
 
   const [cabecera, ...datos] = filas
   const titulos = cabecera.map(normalizar)
   const indice = Object.fromEntries(
-    Object.entries(COLUMNAS).map(([clave, titulo]) => [clave, titulos.indexOf(normalizar(titulo))]),
+    Object.entries(TITULOS).map(([clave, opciones]) => [
+      clave,
+      titulos.findIndex((titulo) => opciones.some((opcion) => normalizar(opcion) === titulo)),
+    ]),
   )
-  const faltan = Object.keys(COLUMNAS).filter((clave) => indice[clave] === -1)
+  const faltan = Object.keys(TITULOS).filter((clave) => indice[clave] === -1)
   if (faltan.length) {
     throw new Error(
-      `Faltan columnas: ${faltan.map((c) => COLUMNAS[c]).join(', ')}. ` +
-        `La primera fila debe tener ${Object.values(COLUMNAS).join(', ')}.`,
+      t('importarFaltanColumnas', {
+        faltan: faltan.map((c) => t(CLAVES_TEXTO[c])).join(', '),
+        columnas: nombresColumnas().join(', '),
+      }),
     )
   }
 
@@ -96,14 +116,14 @@ export function validarFilas(filas, { categorias, gastosExistentes = [], hoy }) 
       const monto = aImporte(fila[indice.importe])
 
       const errores = []
-      if (!fecha) errores.push('fecha no válida')
-      else if (fecha > hoy) errores.push('fecha futura')
-      if (!descripcion) errores.push('sin descripción')
-      else if (descripcion.length > 255) errores.push('descripción de más de 255 caracteres')
-      if (!textoCategoria) errores.push('sin categoría')
-      else if (!categoria) errores.push(`la categoría "${textoCategoria}" no existe`)
-      if (Number.isNaN(monto)) errores.push('importe no válido')
-      else if (monto <= 0) errores.push('el importe debe ser mayor que 0')
+      if (!fecha) errores.push(t('filaFechaNoValida'))
+      else if (fecha > hoy) errores.push(t('filaFechaFutura'))
+      if (!descripcion) errores.push(t('filaSinDescripcion'))
+      else if (descripcion.length > 255) errores.push(t('filaDescripcionLarga'))
+      if (!textoCategoria) errores.push(t('filaSinCategoria'))
+      else if (!categoria) errores.push(t('filaCategoriaNoExiste', { categoria: textoCategoria }))
+      if (Number.isNaN(monto)) errores.push(t('filaImporteNoValido'))
+      else if (monto <= 0) errores.push(t('filaImporteCero'))
 
       const gasto = {
         fecha,
@@ -132,8 +152,8 @@ export async function leerFilasExcel(archivo) {
   try {
     hojas = await leerExcel(archivo)
   } catch {
-    throw new Error('No se pudo leer el archivo. Comprueba que es un Excel (.xlsx).')
+    throw new Error(t('importarNoSeLee'))
   }
-  const hoja = hojas.find((h) => normalizar(h.sheet) === 'gastos') ?? hojas[0]
+  const hoja = hojas.find((h) => HOJAS.includes(normalizar(h.sheet))) ?? hojas[0]
   return hoja?.data ?? []
 }

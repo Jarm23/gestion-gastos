@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import SelectorIdioma from './SelectorIdioma'
+import { useIdioma } from '../i18n/IdiomaContext'
+import { estaActiva } from '../services/empresaService'
 
 const OPCIONES = [
-  { vista: 'cuenta', texto: 'Cuenta' },
-  { vista: 'registro', texto: 'Registro Gastos' },
-  { vista: 'importar', texto: 'Importar Excel' },
-  { vista: 'ajustes', texto: 'Ajustes' },
+  { vista: 'panel', texto: 'menuInicio' },
+  { vista: 'grafico', texto: 'menuGastos' },
+  { vista: 'registro', texto: 'menuRegistro' },
+  { vista: 'importar', texto: 'menuImportar' },
+  { vista: 'empresas', texto: 'menuEmpresas' },
+  { vista: 'ajustes', texto: 'menuAjustes' },
+  { vista: 'cuenta', texto: 'menuCuenta' },
 ]
 
-export default function BarraMenu({ vista, onNavegar, onLogout }) {
+export default function BarraMenu({ vista, onNavegar, onLogout, empresas, empresa, onCambiarModulo }) {
+  const { t } = useIdioma()
   const [abierto, setAbierto] = useState(false)
   const menuRef = useRef(null)
   const botonRef = useRef(null)
@@ -39,43 +46,65 @@ export default function BarraMenu({ vista, onNavegar, onLogout }) {
 
   return (
     <header className="barra">
-      <button type="button" className="barra-titulo" onClick={() => navegar('grafico')}>
-        Gestión de Gastos
+      <button type="button" className="barra-titulo" onClick={() => navegar('panel')}>
+        {t('appNombre')}
       </button>
 
-      <nav className="menu" ref={menuRef}>
-        <button
-          type="button"
-          className="menu-boton"
-          ref={botonRef}
-          aria-expanded={abierto}
-          aria-controls="menu-opciones"
-          onClick={() => setAbierto(!abierto)}
-        >
-          Menú <span aria-hidden="true">▾</span>
-        </button>
+      <div className="barra-acciones">
+        {empresas.length > 0 && (
+          <select
+            className="selector-modulo"
+            aria-label={t('modulo')}
+            value={empresa ? empresa.id : ''}
+            onChange={(e) => onCambiarModulo(e.target.value === '' ? null : Number(e.target.value))}
+          >
+            <option value="">{t('gastosPersonales')}</option>
+            <optgroup label={t('gastosEmpresa')}>
+              {empresas.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {estaActiva(e) ? e.nombre : `${e.nombre} (${t('finalizada')})`}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        )}
 
-        {abierto && (
-          <ul className="menu-lista" id="menu-opciones">
-            {OPCIONES.map((opcion) => (
-              <li key={opcion.vista}>
-                <button
-                  type="button"
-                  aria-current={vista === opcion.vista ? 'page' : undefined}
-                  onClick={() => navegar(opcion.vista)}
-                >
-                  {opcion.texto}
+        <SelectorIdioma />
+
+        <nav className="menu" ref={menuRef}>
+          <button
+            type="button"
+            className="menu-boton"
+            ref={botonRef}
+            aria-expanded={abierto}
+            aria-controls="menu-opciones"
+            onClick={() => setAbierto(!abierto)}
+          >
+            {t('menu')} <span aria-hidden="true">▾</span>
+          </button>
+
+          {abierto && (
+            <ul className="menu-lista" id="menu-opciones">
+              {OPCIONES.map((opcion) => (
+                <li key={opcion.vista}>
+                  <button
+                    type="button"
+                    aria-current={vista === opcion.vista ? 'page' : undefined}
+                    onClick={() => navegar(opcion.vista)}
+                  >
+                    {t(opcion.texto)}
+                  </button>
+                </li>
+              ))}
+              <li className="menu-separador">
+                <button type="button" onClick={onLogout}>
+                  {t('cerrarSesion')}
                 </button>
               </li>
-            ))}
-            <li className="menu-separador">
-              <button type="button" onClick={onLogout}>
-                Cerrar sesión
-              </button>
-            </li>
-          </ul>
-        )}
-      </nav>
+            </ul>
+          )}
+        </nav>
+      </div>
     </header>
   )
 }

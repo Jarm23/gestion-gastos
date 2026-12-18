@@ -1,3 +1,6 @@
+import { t } from '../i18n/idioma'
+import { cabeceras } from './api'
+
 const API_URL = '/api/v1/auth'
 const STORAGE_KEY = 'usuario'
 
@@ -6,15 +9,15 @@ async function post(path, body) {
   try {
     res = await fetch(`${API_URL}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: cabeceras(true),
       body: JSON.stringify(body),
     })
   } catch {
-    throw new Error('No se pudo conectar con el servidor')
+    throw new Error(t('errorConexion'))
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    throw new Error(data.mensaje || 'Ha ocurrido un error, inténtalo de nuevo')
+    throw new Error(data.mensaje || t('errorGenerico'))
   }
   return data
 }

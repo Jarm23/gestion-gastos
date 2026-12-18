@@ -24,8 +24,11 @@ public class GastoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<GastoDTO>> listarGastos(@RequestParam int anio, HttpSession session) {
-        return ResponseEntity.ok(gastoService.listarPorAnio(SesionUsuario.requerirId(session), anio));
+    // Sin empresaId devuelve los gastos personales; con empresaId, los de esa empresa
+    public ResponseEntity<List<GastoDTO>> listarGastos(@RequestParam int anio,
+                                                       @RequestParam(required = false) Long empresaId,
+                                                       HttpSession session) {
+        return ResponseEntity.ok(gastoService.listarPorAnio(SesionUsuario.requerirId(session), empresaId, anio));
     }
 
     @PostMapping

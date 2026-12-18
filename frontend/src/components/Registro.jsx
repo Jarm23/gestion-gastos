@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useIdioma } from '../i18n/IdiomaContext'
 import { registrar } from '../services/authService'
 
 export default function Registro({ onRegistrado, onIrALogin }) {
+  const { t } = useIdioma()
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -13,11 +15,11 @@ export default function Registro({ onRegistrado, onIrALogin }) {
     e.preventDefault()
     setError('')
     if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres')
+      setError(t('contrasenaCorta'))
       return
     }
     if (password !== confirmar) {
-      setError('Las contraseñas no coinciden')
+      setError(t('contrasenasNoCoinciden'))
       return
     }
     setCargando(true)
@@ -33,13 +35,13 @@ export default function Registro({ onRegistrado, onIrALogin }) {
 
   return (
     <div className="auth-card">
-      <h1>Crear cuenta</h1>
-      <p className="subtitle">Empieza a controlar tus gastos</p>
+      <h1>{t('crearCuenta')}</h1>
+      <p className="subtitle">{t('registroSubtituloCuenta')}</p>
 
       {error && <div className="alert error" role="alert">{error}</div>}
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="nombre">Nombre</label>
+        <label htmlFor="nombre">{t('nombre')}</label>
         <input
           id="nombre"
           autoComplete="name"
@@ -48,7 +50,7 @@ export default function Registro({ onRegistrado, onIrALogin }) {
           required
         />
 
-        <label htmlFor="email">Email</label>
+        <label htmlFor="email">{t('email')}</label>
         <input
           id="email"
           type="email"
@@ -58,7 +60,7 @@ export default function Registro({ onRegistrado, onIrALogin }) {
           required
         />
 
-        <label htmlFor="password">Contraseña</label>
+        <label htmlFor="password">{t('contrasena')}</label>
         <input
           id="password"
           type="password"
@@ -68,7 +70,7 @@ export default function Registro({ onRegistrado, onIrALogin }) {
           required
         />
 
-        <label htmlFor="confirmar">Repite la contraseña</label>
+        <label htmlFor="confirmar">{t('repiteContrasena')}</label>
         <input
           id="confirmar"
           type="password"
@@ -79,14 +81,14 @@ export default function Registro({ onRegistrado, onIrALogin }) {
         />
 
         <button type="submit" className="primary" disabled={cargando}>
-          {cargando ? 'Creando cuenta…' : 'Registrarme'}
+          {cargando ? t('creandoCuenta') : t('registrarme')}
         </button>
       </form>
 
       <p className="switch">
-        ¿Ya tienes cuenta?{' '}
+        {t('yaTienesCuenta')}{' '}
         <button type="button" className="link" onClick={onIrALogin}>
-          Inicia sesión
+          {t('iniciaSesion')}
         </button>
       </p>
     </div>

@@ -10,7 +10,8 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "gastos", indexes = {
-        @Index(name = "idx_gastos_usuario_fecha", columnList = "usuario_id, fecha")
+        @Index(name = "idx_gastos_usuario_fecha", columnList = "usuario_id, fecha"),
+        @Index(name = "idx_gastos_company_fecha", columnList = "company_id, fecha")
 })
 @Data
 public class Gasto {
@@ -33,4 +34,11 @@ public class Gasto {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Usuario usuario;
+
+    // null = gasto personal; con valor, el gasto pertenece a esa empresa
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Empresa empresa;
 }

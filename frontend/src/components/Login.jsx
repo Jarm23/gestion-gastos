@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useIdioma } from '../i18n/IdiomaContext'
 import { login } from '../services/authService'
 
 export default function Login({ onLogin, onIrARegistro, onIrARecuperar, mensajeInicial }) {
+  const { t } = useIdioma()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -23,14 +25,14 @@ export default function Login({ onLogin, onIrARegistro, onIrARecuperar, mensajeI
 
   return (
     <div className="auth-card">
-      <h1>Gestión de Gastos</h1>
-      <p className="subtitle">Inicia sesión en tu cuenta</p>
+      <h1>{t('appNombre')}</h1>
+      <p className="subtitle">{t('loginSubtitulo')}</p>
 
       {mensajeInicial && <div className="alert success">{mensajeInicial}</div>}
       {error && <div className="alert error" role="alert">{error}</div>}
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
+        <label htmlFor="email">{t('email')}</label>
         <input
           id="email"
           type="email"
@@ -40,7 +42,7 @@ export default function Login({ onLogin, onIrARegistro, onIrARecuperar, mensajeI
           required
         />
 
-        <label htmlFor="password">Contraseña</label>
+        <label htmlFor="password">{t('contrasena')}</label>
         <input
           id="password"
           type="password"
@@ -52,19 +54,19 @@ export default function Login({ onLogin, onIrARegistro, onIrARecuperar, mensajeI
 
         <p className="olvido">
           <button type="button" className="link" onClick={onIrARecuperar}>
-            ¿Olvidaste tu contraseña?
+            {t('olvidasteContrasena')}
           </button>
         </p>
 
         <button type="submit" className="primary" disabled={cargando}>
-          {cargando ? 'Entrando…' : 'Iniciar sesión'}
+          {cargando ? t('entrando') : t('iniciarSesion')}
         </button>
       </form>
 
       <p className="switch">
-        ¿No tienes cuenta?{' '}
+        {t('noTienesCuenta')}{' '}
         <button type="button" className="link" onClick={onIrARegistro}>
-          Regístrate
+          {t('registrate')}
         </button>
       </p>
     </div>

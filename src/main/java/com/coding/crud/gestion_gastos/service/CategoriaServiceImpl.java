@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Objects;
 
@@ -97,6 +99,21 @@ public class CategoriaServiceImpl implements CategoriaService {
         }
         categoriaRepository.delete(categoria);
         renumerar(resto);
+    }
+
+    @Override
+    @Transactional
+    public List<CategoriaDTO> asignarGrupo(Long usuarioId, List<Long> categoriaIds, Long grupoId) {
+        Grupo grupo = grupoDelUsuario(usuarioId, grupoId);
+        List<Categoria> categorias = categoriaRepository.findByUsuarioIdOrderByPrioridadAsc(usuarioId);
+        Set<Long> pedidas = new HashSet<>(categoriaIds);
+        // Solo categorías del usuario de la sesión: si alguna no es suya, no se cambia ninguna
+        long encontradas = categorias.stream().filter(c -> pedidas.contains(c.getId())).count();
+        if (encontradas != pedidas.size()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Categoría no encontrada");
+        }
+        categorias.stream().filter(c -> pedidas.contains(c.getId())).forEach(c -> c.setGrupo(grupo));
+        return categorias.stream().map(this::toDTO).toList();
     }
 
     @Override

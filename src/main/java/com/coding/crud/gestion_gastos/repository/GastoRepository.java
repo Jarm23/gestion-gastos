@@ -13,9 +13,15 @@ import java.util.Optional;
 public interface GastoRepository extends JpaRepository<Gasto, Long> {
 
     @EntityGraph(attributePaths = "categoria")
-    List<Gasto> findByUsuarioIdAndFechaBetweenOrderByFechaDescIdDesc(Long usuarioId, LocalDate desde, LocalDate hasta);
+    List<Gasto> findByUsuarioIdAndEmpresaIsNullAndFechaBetweenOrderByFechaDescIdDesc(Long usuarioId, LocalDate desde, LocalDate hasta);
+
+    @EntityGraph(attributePaths = "categoria")
+    List<Gasto> findByUsuarioIdAndEmpresaIdAndFechaBetweenOrderByFechaDescIdDesc(Long usuarioId, Long empresaId,
+                                                                               LocalDate desde, LocalDate hasta);
 
     Optional<Gasto> findByIdAndUsuarioId(Long id, Long usuarioId);
 
     boolean existsByCategoriaId(Long categoriaId);
+
+    boolean existsByEmpresaId(Long empresaId);
 }

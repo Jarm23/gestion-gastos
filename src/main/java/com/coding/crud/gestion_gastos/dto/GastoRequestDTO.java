@@ -26,4 +26,7 @@ public class GastoRequestDTO {
     @NotNull(message = "La fecha es obligatoria")
     @PastOrPresent(message = "La fecha no puede ser futura")
     private LocalDate fecha;
+
+    // Opcional: sin valor el gasto es personal; con valor, de esa empresa del usuario
+    private Long empresaId;
 }

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import GraficoCircular from './GraficoCircular'
+import EtiquetaModulo from './EtiquetaModulo'
+import { useIdioma } from '../i18n/IdiomaContext'
 import { listarCategorias } from '../services/categoriaService'
-import { listarGastos } from '../services/gastoService'
+import { eliminarGasto, listarGastos } from '../services/gastoService'
 import { listarGrupos } from '../services/grupoService'
 import { exportarGastosExcel } from '../utils/exportarExcel'
 import { formatoEuros, formatoFecha, nombreMes } from '../utils/formato'
@@ -10,7 +12,16 @@ import { esGastosFijos, resumirGastos } from '../utils/resumen'
 const dosDigitos = (n) => String(n).padStart(2, '0')
 const prefijoMes = (anio, mes) => `${anio}-${dosDigitos(mes)}`
 
-export default function GraficoGastos({ onIrARegistro }) {
+// Nombre del Excel: "gastos" o el nombre de la empresa sin caracteres raros
+function nombreArchivoBase(empresa, t) {
+  if (!empresa) return t('archivoGastos')
+  return empresa.nombre.normalize('NFD').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || t('archivoGastos')
+}
+
+// empresa null = gastos personales; con empresa, la misma página con los gastos de esa empresa
+export default function GraficoGastos({ empresa, onIrARegistro }) {
+  const { t } = useIdioma()
+  const empresaId = empresa?.id ?? null
   const hoy = new Date()
   const anioActual = hoy.getFullYear()
   const mesActual = hoy.getMonth() + 1
@@ -46,7 +57,7 @@ export default function GraficoGastos({ onIrARegistro }) {
   useEffect(() => {
     let vigente = true
     setCargando(true)
-    listarGastos(anio)
+    listarGastos(anio, empresaId)
       .then((lista) => {
         if (!vigente) return
         setGastos(lista)
@@ -57,18 +68,18 @@ export default function GraficoGastos({ onIrARegistro }) {
     return () => {
       vigente = false
     }
-  }, [anio])
+  }, [anio, empresaId])
 
   useEffect(() => {
     if (anio === anioActual) return undefined
     let vigente = true
-    listarGastos(anioActual)
+    listarGastos(anioActual, empresaId)
       .then((lista) => vigente && setGastosAnioActual(lista))
       .catch((err) => vigente && setError(err.message))
     return () => {
       vigente = false
     }
-  }, [anio, anioActual])
+  }, [anio, anioActual, empresaId])
 
   const gastosPeriodo = useMemo(() => {
     const prefijo = mes ? prefijoMes(anio, mes) : `${anio}-`
@@ -127,6 +138,20 @@ export default function GraficoGastos({ onIrARegistro }) {
     setPeriodo(({ anio: a }) => ({ anio: a, mes: porMes ? (a === anioActual ? mesActual : 12) : 0 }))
   }
 
+  async function handleEliminar(gasto) {
+    if (!window.confirm(t('confirmarEliminarGasto', { descripcion: gasto.descripcion }))) return
+    setError('')
+    try {
+      await eliminarGasto(gasto.id)
+      // Se quita de ambas listas para que los dos gráficos se actualicen al momento
+      const sinGasto = (lista) => lista.filter((g) => g.id !== gasto.id)
+      setGastos(sinGasto)
+      setGastosAnioActual(sinGasto)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   async function handleExportar() {
     setError('')
     setExportando(true)
@@ -135,10 +160,10 @@ export default function GraficoGastos({ onIrARegistro }) {
         gastos: gastosPeriodo,
         // El Excel siempre resume por categoría, aunque el gráfico esté agrupado
         resumen: resumirGastos({ gastos: gastosPeriodo, categorias }),
-        nombreArchivo: `gastos-${anio}${mes ? `-${dosDigitos(mes)}` : ''}.xlsx`,
+        nombreArchivo: `${nombreArchivoBase(empresa, t)}-${anio}${mes ? `-${dosDigitos(mes)}` : ''}.xlsx`,
       })
     } catch {
-      setError('No se pudo crear el archivo de Excel')
+      setError(t('errorExcel'))
     } finally {
       setExportando(false)
     }
@@ -149,28 +174,30 @@ export default function GraficoGastos({ onIrARegistro }) {
       <section className="tarjeta">
         <div className="cabecera-grafico">
           <div className="titulo-grafico">
-            <h1>{agrupar ? 'Gastos por grupo' : 'Gastos por categoría'}</h1>
-            <button type="button" className="boton-pequeno" onClick={onIrARegistro}>
-              + Añadir gasto
-            </button>
+            <h1>{agrupar ? t('gastosPorGrupo') : t('gastosPorCategoria')}</h1>
+            <EtiquetaModulo empresa={empresa} />
           </div>
-          <div className="controles-periodo">
+          {/* Todos los botones del gráfico en una sola fila, uno al lado del otro */}
+          <div className="controles-periodo barra-herramientas">
+            <button type="button" className="boton-pequeno" onClick={onIrARegistro}>
+              {t('anadirGasto')}
+            </button>
             {grupos.length > 0 && (
-              <div className="modo-periodo" role="group" aria-label="Ver por">
-                <button type="button" aria-pressed={!agrupar} onClick={() => setAgrupar(false)}>Categorías</button>
-                <button type="button" aria-pressed={agrupar} onClick={() => setAgrupar(true)}>Grupos</button>
+              <div className="modo-periodo" role="group" aria-label={t('verPor')}>
+                <button type="button" aria-pressed={!agrupar} onClick={() => setAgrupar(false)}>{t('categorias')}</button>
+                <button type="button" aria-pressed={agrupar} onClick={() => setAgrupar(true)}>{t('grupos')}</button>
               </div>
             )}
-            <div className="modo-periodo" role="group" aria-label="Periodo">
-              <button type="button" aria-pressed={mes !== 0} onClick={() => cambiarModo(true)}>Mes</button>
-              <button type="button" aria-pressed={mes === 0} onClick={() => cambiarModo(false)}>Año</button>
+            <div className="modo-periodo" role="group" aria-label={t('periodo')}>
+              <button type="button" aria-pressed={mes !== 0} onClick={() => cambiarModo(true)}>{t('mes')}</button>
+              <button type="button" aria-pressed={mes === 0} onClick={() => cambiarModo(false)}>{t('anio')}</button>
             </div>
             <div className="selector-anio">
-              <button type="button" aria-label="Periodo anterior" onClick={() => mover(-1)}>‹</button>
+              <button type="button" aria-label={t('periodoAnterior')} onClick={() => mover(-1)}>‹</button>
               <span className="etiqueta-periodo">{etiquetaPeriodo}</span>
               <button
                 type="button"
-                aria-label="Periodo siguiente"
+                aria-label={t('periodoSiguiente')}
                 disabled={esUltimoPeriodo}
                 onClick={() => mover(1)}
               >
@@ -184,9 +211,9 @@ export default function GraficoGastos({ onIrARegistro }) {
 
         {!error && !cargando && resumen.length === 0 && (
           <div className="vacio">
-            <p>No hay gastos registrados en {etiquetaPeriodo}.</p>
+            <p>{t('sinGastosEn', { periodo: etiquetaPeriodo })}</p>
             <button type="button" className="link" onClick={onIrARegistro}>
-              Registrar un gasto
+              {t('registrarUnGasto')}
             </button>
           </div>
         )}
@@ -195,18 +222,18 @@ export default function GraficoGastos({ onIrARegistro }) {
       </section>
 
       <section className="tarjeta">
-        <h2>Este mes sin Gastos Fijos</h2>
+        <h2>{t('mesSinFijos')}</h2>
         <p className="ayuda">
           {hayGastosFijos
-            ? `Lo que llevas gastado en ${etiquetaMesActual} además de los gastos fijos.`
-            : 'No tienes una categoría llamada "Gastos Fijos", así que se muestra todo el mes.'}
+            ? t('mesSinFijosAyuda', { mes: etiquetaMesActual })
+            : t('mesSinFijosNoHay')}
         </p>
         {resumenMesVariable.length > 0 ? (
           <GraficoCircular resumen={resumenMesVariable} etiqueta={etiquetaMesActual} />
         ) : (
           !cargando && (
             <div className="vacio">
-              <p>Aún no hay gastos fuera de Gastos Fijos en {etiquetaMesActual}.</p>
+              <p>{t('mesSinFijosVacio', { mes: etiquetaMesActual })}</p>
             </div>
           )
         )}
@@ -215,9 +242,9 @@ export default function GraficoGastos({ onIrARegistro }) {
       {gastosPeriodo.length > 0 && (
         <section className="tarjeta" style={{ opacity: cargando ? 0.5 : 1 }}>
           <div className="cabecera-lista">
-            <h2>Gastos registrados</h2>
+            <h2>{t('gastosRegistrados')}</h2>
             <button type="button" className="secundario" onClick={handleExportar} disabled={exportando}>
-              {exportando ? 'Exportando…' : 'Exportar a Excel'}
+              {exportando ? t('exportando') : t('exportarExcel')}
             </button>
           </div>
 
@@ -237,6 +264,9 @@ export default function GraficoGastos({ onIrARegistro }) {
                       <small>{gasto.categoria}</small>
                     </span>
                     <span className="lista-importe">{formatoEuros(gasto.monto)}</span>
+                    <button type="button" className="link peligro" onClick={() => handleEliminar(gasto)}>
+                      {t('eliminar')}
+                    </button>
                   </li>
                 ))}
               </ul>
